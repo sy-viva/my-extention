@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Google検索 試合結果ネタバレ防止",
+  "version": "1.0.0",
+  "description": "Google検索結果にスポーツの試合結果が含まれるときに隠して「試合結果を表示しますか？」と確認します。AI・外部APIは一切使用しません。",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/search*",
+        "https://www.google.co.jp/search*",
+        "https://google.com/search*",
+        "https://google.co.jp/search*",
+        "https://m.google.com/search*",
+        "https://m.google.co.jp/search*"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

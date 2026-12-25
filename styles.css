@@ -1,0 +1,239 @@
+/* ==========================================================
+ * Google検索 試合結果ネタバレ防止
+ * - スマートフォン幅・タッチ操作に最適化したモバイルファースト設計
+ * - 外部API・AI不使用、ローカルCSS/JSのみで動作
+ * ========================================================== */
+
+:root {
+  --gs-bg: #f8f9fa;
+  --gs-bg-subtle: #f1f3f4;
+  --gs-border: #dadce0;
+  --gs-text: #202124;
+  --gs-text-sub: #5f6368;
+  --gs-accent: #1a73e8;
+  --gs-accent-hover: #1765cc;
+  --gs-accent-text: #ffffff;
+  --gs-btn-sec-bg: #ffffff;
+  --gs-btn-sec-hover: #e8eaed;
+  --gs-shadow: 0 1px 4px rgba(32, 33, 36, 0.12);
+}
+
+html.gs-dark {
+  --gs-bg: #292a2d;
+  --gs-bg-subtle: #303134;
+  --gs-border: #3c4043;
+  --gs-text: #e8eaed;
+  --gs-text-sub: #9aa0a6;
+  --gs-accent: #8ab4f8;
+  --gs-accent-hover: #aecbfa;
+  --gs-accent-text: #202124;
+  --gs-btn-sec-bg: #303134;
+  --gs-btn-sec-hover: #3c4043;
+  --gs-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* JSスキャン完了前にGoogle公式スポーツウィジェットが一瞬表示されるのを防止 */
+#sports-app:not([data-gs-ready="1"]),
+.imso_mh__mh-wid:not([data-gs-ready="1"]),
+.liveresults-sports-immersive__match-grid:not([data-gs-ready="1"]),
+[data-attrid*="kc:/sports"]:not([data-gs-ready="1"]) {
+  visibility: hidden !important;
+}
+
+/* マスクされた試合結果ブロック本体 */
+.gs-spoiler-masked {
+  display: none !important;
+}
+
+/* 共通カード（個別プレースホルダー / 上部サマリーバナー） */
+.gs-spoiler-card,
+.gs-spoiler-banner {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 652px;
+  margin: 10px 0 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--gs-border);
+  border-left: 4px solid var(--gs-accent);
+  background-color: var(--gs-bg);
+  color: var(--gs-text);
+  box-shadow: var(--gs-shadow);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gs-spoiler-banner {
+  margin: 8px 0 16px;
+  background-color: var(--gs-bg-subtle);
+}
+
+/* コンパクト状態（「隠したままにする」選択後・表示中の再非表示バー） */
+.gs-spoiler-card.is-compact,
+.gs-spoiler-banner.is-compact,
+.gs-spoiler-restore-bar {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 652px;
+  margin: 6px 0 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--gs-border);
+  background-color: var(--gs-bg-subtle);
+  color: var(--gs-text-sub);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+.gs-spoiler-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.gs-spoiler-icon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--gs-accent);
+}
+
+.gs-spoiler-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.gs-spoiler-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gs-text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.gs-spoiler-sub {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--gs-text-sub);
+  overflow-wrap: anywhere;
+}
+
+.gs-spoiler-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* モバイルで押しやすい44px以上のタップ領域 */
+.gs-spoiler-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+  touch-action: manipulation;
+  user-select: none;
+  flex: 1 1 130px;
+}
+
+.gs-spoiler-btn:focus-visible {
+  outline: 2px solid var(--gs-accent);
+  outline-offset: 2px;
+}
+
+.gs-spoiler-btn-primary {
+  background-color: var(--gs-accent);
+  color: var(--gs-accent-text);
+}
+
+.gs-spoiler-btn-primary:hover,
+.gs-spoiler-btn-primary:active {
+  background-color: var(--gs-accent-hover);
+}
+
+.gs-spoiler-btn-secondary {
+  background-color: var(--gs-btn-sec-bg);
+  color: var(--gs-text);
+  border-color: var(--gs-border);
+}
+
+.gs-spoiler-btn-secondary:hover,
+.gs-spoiler-btn-secondary:active {
+  background-color: var(--gs-btn-sec-hover);
+}
+
+/* コンパクトバー内の小さめボタン（タップしやすさは確保） */
+.gs-spoiler-btn-inline {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--gs-border);
+  background-color: var(--gs-btn-sec-bg);
+  color: var(--gs-accent);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+}
+
+.gs-spoiler-btn-inline:hover,
+.gs-spoiler-btn-inline:active {
+  background-color: var(--gs-btn-sec-hover);
+}
+
+.gs-spoiler-restore-bar {
+  border-left: 3px solid var(--gs-border);
+}
+
+.gs-spoiler-compact-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media screen and (max-width: 600px) {
+  .gs-spoiler-card,
+  .gs-spoiler-banner {
+    padding: 13px 14px;
+    border-radius: 12px;
+    margin: 8px 0 12px;
+  }
+
+  .gs-spoiler-title {
+    font-size: 14.5px;
+  }
+
+  .gs-spoiler-btn {
+    flex: 1 1 120px;
+    font-size: 13.5px;
+  }
+}
+
+@media print {
+  .gs-spoiler-banner,
+  .gs-spoiler-restore-bar {
+    display: none !important;
+  }
+}
